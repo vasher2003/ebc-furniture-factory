@@ -1,0 +1,73 @@
+from typing import Dict, Tuple, List
+import random
+import snakes.plugins
+snakes.plugins.load("gv", "snakes.nets", "nets")
+from nets import PetriNet, Place, Transition, Value, Variable, MultiArc
+from factory.items import Item, Part, RECIPES
+
+#to be moved to a seperate file later on
+Option = Tuple[Transition, object] 
+
+def random_policy(options: List[Option]) -> Option:
+    return random.choice(options)
+
+def arc(token: Item, qty: int = 1):
+    return Value(token) if qty == 1 else MultiArc([Value(token)] * qty)
+
+class Station:
+    def __init__(self, name: str):
+        self.name = name
+
+    def add_places(self, net: PetriNet) -> None:
+        pass
+    
+    def add_transitions(self, net: PetriNet) -> None:
+        pass
+
+class Storage(Station):
+    def __init__(self, name: str, tokens=()):
+        super().__init__(name)
+        self.tokens = list(tokens)
+
+    def add_places(self, net: PetriNet) -> None:
+        net.add_place(Place(self.name, self.tokens))
+
+class Machine(Station):
+    def __init__(self, name: str, wood: Storage, target: Storage, part: Part, wood_cost: int = 1):
+        super().__init__(name)
+        self.wood = wood
+        self.target = target
+        self.part = part
+        self.wood_cost = wood_cost
+
+    def add_transitions(self, net: PetriNet) -> None:
+        net.add_transition(Transition(self.name))
+        net.add_input(self.wood.name, self.name, arc(Part.WOOD, self.wood_cost))
+        net.add_output(self.target.name, self.name, arc(self.part))
+
+class Assembler(Station):
+    def __init__(self, name: str, output: Item,
+                 sources: Dict[Part, Storage], target: Storage):
+        super().__init__(name)
+        self.output, self.sources, self.target = output, sources, target
+        self.recipe = RECIPES[output]
+        missing = set(self.recipe) - set(sources)
+        if missing:
+            raise ValueError(f"{name}: no source storage for {missing}")
+
+    def add_transitions(self, net: PetriNet) -> None:
+        net.add_transition(Transition(self.name))
+        for part, qty in self.recipe.items():
+            net.add_input(self.sources[part].name, self.name, arc(part, qty))
+        net.add_output(self.target.name, self.name, arc(self.output))
+
+class ProcessStation(Station):
+    def __init__(self, name: str, source: Storage, target: Storage):
+        super().__init__(name)
+        self.source, self.target = source, target
+
+    def add_transitions(self, net: PetriNet) -> None:
+        net.add_transition(Transition(self.name))
+        net.add_input(self.source.name, self.name, Variable("item"))
+        net.add_output(self.target.name, self.name, Variable("item"))
+
