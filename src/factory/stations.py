@@ -62,12 +62,13 @@ class Assembler(Station):
         net.add_output(self.target.name, self.name, arc(self.output))
 
 class ProcessStation(Station):
-    def __init__(self, name: str, source: Storage, target: Storage):
+    def __init__(self, name: str, sources: List[Storage], target: Storage):
         super().__init__(name)
-        self.source, self.target = source, target
+        self.sources, self.target = sources, target
 
     def add_transitions(self, net: PetriNet) -> None:
-        net.add_transition(Transition(self.name))
-        net.add_input(self.source.name, self.name, Variable("item"))
-        net.add_output(self.target.name, self.name, Variable("item"))
-
+        for src in self.sources:
+            t_name = f"{self.name} ({src.name})"   # names must be unique
+            net.add_transition(Transition(t_name))
+            net.add_input(src.name, t_name, Variable("x"))
+            net.add_output(self.target.name, t_name, Variable("x"))

@@ -12,11 +12,12 @@ if __name__ == "__main__":
     drawers = Storage("Drawer storage")
     bottom_panels = Storage("Bottom panel storage")
     side_panels = Storage("Side panel storage")
+    bed_site_tables = Storage("Bedsidetable storage")
     painted = Storage("Painted storage")
     output = Storage("Output storage")
 
     factory = Factory("Furniture factory", [
-        wood, legs, seats, tops, stools, drawers, bottom_panels, side_panels, painted, output,
+        wood, legs, seats, tops, stools, drawers, bottom_panels, side_panels, bed_site_tables, painted, output,
         Machine("Lathe", wood, legs, Part.LEG),
         Machine("Seat CNC", wood, seats, Part.SEAT),
         Machine("Top CNC", wood, tops, Part.TOP),
@@ -25,11 +26,11 @@ if __name__ == "__main__":
         Assembler("Drawer assembler", Part.DRAWER,
                   {Part.BOTTOM_PANEL: bottom_panels, Part.SIDE_PANEL: side_panels}, drawers),
         Assembler("Bedsidetable assembler", Product.BEDSIDE_TABLE,
-                  {Part.LEG: legs, Part.TOP: tops, Part.DRAWER: drawers}, output),
+                  {Part.LEG: legs, Part.TOP: tops, Part.DRAWER: drawers}, bed_site_tables),
         Assembler("Stool assembler", Product.STOOL,
                   {Part.LEG: legs, Part.SEAT: seats}, stools),
-        ProcessStation("Painting", stools, painted),
-        ProcessStation("Quality control", painted, output),
+        ProcessStation("Painting", [stools, bed_site_tables], painted),
+        ProcessStation("Quality control", [painted], output),
     ])
 
     img_before: str = "net_before.png"
