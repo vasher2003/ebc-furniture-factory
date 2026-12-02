@@ -1,5 +1,5 @@
 from factory.items import Part, Product
-from factory.stations import Storage, Machine, Assembler, ProcessStation
+from factory.stations import Storage, Machine, Assembler, ProcessStation, round_robin_policy, random_policy
 from factory.furnitures_factory import Factory
 
 
@@ -44,7 +44,9 @@ if __name__ == "__main__":
         ProcessStation("Painting", [stools, chairs, bed_site_tables, shelfs, coffee_tables], painted),
         ProcessStation("Drying", [painted], dried),
         ProcessStation("Quality control", [dried], output),
-    ])
+    ], round_robin_policy)
+
+    #factory.on_step = factory.make_step_drawer("steps", factory.net, max_frames=10)
 
     img_before: str = "net_before.png"
     img_after: str = "net_after.png"

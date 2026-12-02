@@ -5,11 +5,18 @@ snakes.plugins.load("gv", "snakes.nets", "nets")
 from nets import PetriNet, Place, Transition, Value, Variable, MultiArc
 from factory.items import Item, Part, RECIPES
 
-#to be moved to a seperate file later on
 Option = Tuple[Transition, object] 
 
 def random_policy(options: List[Option]) -> Option:
     return random.choice(options)
+
+def round_robin_policy(options: List[Option]) -> Option:
+    last_fired = getattr(round_robin_policy, "last_fired", None)
+    names = [t.name for t, _ in options]
+    idx = (names.index(last_fired) + 1) % len(options) if last_fired in names else 0
+    chosen = options[idx]
+    round_robin_policy.last_fired = chosen[0].name
+    return chosen
 
 def arc(token: Item, qty: int = 1):
     return Value(token) if qty == 1 else MultiArc([Value(token)] * qty)
